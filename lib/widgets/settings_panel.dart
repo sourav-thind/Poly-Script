@@ -89,6 +89,7 @@ class _SettingsPanelState extends State<SettingsPanel> {
       trimmed.isEmpty ? null : trimmed,
       _includeMic,
       _showTranslation,
+      _showTranscription,
       _targetLanguageCode,
     );
   }
@@ -139,10 +140,26 @@ class _SettingsPanelState extends State<SettingsPanel> {
               ),
               const SizedBox(width: 12),
               _PanelToggle(
+                checkboxKey: const ValueKey('show-transcription-toggle'),
+                label: 'Show transcription',
+                value: _showTranscription,
+                onChanged: (value) => setState(() {
+                  if (!_showTranslation) {
+                    _showTranscription = true;
+                  } else {
+                    _showTranscription = value;
+                  }
+                }),
+              ),
+              const SizedBox(width: 12),
+              _PanelToggle(
                 checkboxKey: const ValueKey('show-translation-toggle'),
                 label: 'Show translation',
                 value: _showTranslation,
-                onChanged: (value) => setState(() => _showTranslation = value),
+                onChanged: (value) => setState(() {
+                  _showTranslation = value;
+                  if (!value) _showTranscription = true;
+                }),
               ),
               const SizedBox(width: 12),
               Text(
