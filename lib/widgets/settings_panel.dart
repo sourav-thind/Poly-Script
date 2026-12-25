@@ -179,7 +179,7 @@ class _SettingsPanelState extends State<SettingsPanel> {
               ),
             ],
           ),
-          const SizedBox(height: 4),
+          const SizedBox(height: 2),
           Row(
             children: [
               const Icon(Icons.translate, size: 16, color: Colors.white70),
@@ -218,7 +218,7 @@ class _SettingsPanelState extends State<SettingsPanel> {
               ),
             ],
           ),
-          const SizedBox(height: 4),
+          const SizedBox(height: 2),
           Row(
             children: [
               Expanded(
@@ -242,7 +242,7 @@ class _SettingsPanelState extends State<SettingsPanel> {
                     fillColor: Colors.white.withOpacity(0.06),
                     contentPadding: const EdgeInsets.symmetric(
                       horizontal: 12,
-                      vertical: 8,
+                      vertical: 6,
                     ),
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(12),
@@ -307,7 +307,7 @@ class _PanelToggle extends StatelessWidget {
       borderRadius: BorderRadius.circular(8),
       onTap: () => onChanged(!value),
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
+          padding: const EdgeInsets.symmetric(horizontal: 4),
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -360,7 +360,7 @@ class _PanelButton extends StatelessWidget {
         style: TextButton.styleFrom(
           backgroundColor: color,
           foregroundColor: Colors.white,
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(12),
           ),
