@@ -13,6 +13,7 @@ class _FakeApiKeyStore extends ApiKeyStore {
   String? key;
   bool includeMic = false;
   bool showTranslation = false;
+  bool showTranscription = true;
   String targetLanguageCode = defaultTargetLanguageCode;
 
   @override
@@ -35,6 +36,12 @@ class _FakeApiKeyStore extends ApiKeyStore {
 
   @override
   Future<void> setShowTranslation(bool show) async => showTranslation = show;
+
+  @override
+  Future<bool> readShowTranscription() async => showTranscription;
+
+  @override
+  Future<void> setShowTranscription(bool show) async => showTranscription = show;
 
   @override
   Future<String> readTargetLanguage() async => targetLanguageCode;
