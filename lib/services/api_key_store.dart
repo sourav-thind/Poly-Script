@@ -72,6 +72,18 @@ class ApiKeyStore {
     await preferences.setBool(_showTranslationKey, show);
   }
 
+  /// Whether the source transcription should be shown. Defaults to on.
+  Future<bool> readShowTranscription() async {
+    final preferences = await _loadPreferences();
+    return preferences.getBool(_showTranscriptionKey) ?? true;
+  }
+
+  /// Persists the transcription preference.
+  Future<void> setShowTranscription(bool show) async {
+    final preferences = await _loadPreferences();
+    await preferences.setBool(_showTranscriptionKey, show);
+  }
+
   /// BCP-47 code of the chosen translation target language.
   Future<String> readTargetLanguage() async {
     final preferences = await _loadPreferences();
