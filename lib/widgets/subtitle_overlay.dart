@@ -10,19 +10,28 @@ import 'package:window_manager/legacy.dart';
 import '../services/api_key_store.dart';
 import '../services/audio_mixer.dart';
 import '../services/gemini_live_service.dart';
+import '../services/transcription_recorder.dart';
 import '../services/translation_languages.dart';
 import 'settings_panel.dart';
 
 /// Floating subtitle pill shown in the transparent, always-on-top overlay
 /// window.
 class SubtitleOverlay extends StatefulWidget {
-  const SubtitleOverlay({super.key, this.keyStore, this.gemini});
+  const SubtitleOverlay({
+    super.key,
+    this.keyStore,
+    this.gemini,
+    this.recorder,
+  });
 
   /// Injectable storage, primarily for tests.
   final ApiKeyStore? keyStore;
 
   /// Injectable Gemini client, primarily for tests.
   final GeminiLiveService? gemini;
+
+  /// Injectable recorder, primarily for tests.
+  final TranscriptionRecorder? recorder;
 
   @override
   State<SubtitleOverlay> createState() => _SubtitleOverlayState();
@@ -31,6 +40,7 @@ class SubtitleOverlay extends StatefulWidget {
 class _SubtitleOverlayState extends State<SubtitleOverlay> {
   late final GeminiLiveService _gemini;
   late final ApiKeyStore _keyStore;
+  late final TranscriptionRecorder _recorder;
   final PcmMixer _mixer = PcmMixer();
 
   StreamSubscription<String>? _subtitleSub;
@@ -50,6 +60,7 @@ class _SubtitleOverlayState extends State<SubtitleOverlay> {
   bool _includeMicrophone = false;
   bool _showTranslation = false;
   bool _showTranscription = true;
+  bool _isRecording = false;
   String _targetLanguageCode = defaultTargetLanguageCode;
   String _subtitle = '';
   String _translation = '';
@@ -63,9 +74,11 @@ class _SubtitleOverlayState extends State<SubtitleOverlay> {
     super.initState();
     _gemini = widget.gemini ?? GeminiLiveService();
     _keyStore = widget.keyStore ?? ApiKeyStore();
+    _recorder = widget.recorder ?? TranscriptionRecorder();
 
     _subtitleSub = _gemini.subtitleStream.listen((text) {
       if (!mounted) return;
+      _recorder.record(text);
       setState(() => _subtitle = _appendSubtitle(_subtitle, text));
     });
     _translationSub = _gemini.translationStream.listen((text) {
@@ -101,6 +114,7 @@ class _SubtitleOverlayState extends State<SubtitleOverlay> {
     _stateSub?.cancel();
     _errorSub?.cancel();
     unawaited(_stopCapture());
+    unawaited(_recorder.stop());
     unawaited(_gemini.dispose());
     super.dispose();
   }
