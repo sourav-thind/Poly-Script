@@ -17,6 +17,7 @@ class ApiKeyStore {
   static const String _apiKeyKey = 'gemini_api_key';
   static const String _includeMicKey = 'include_microphone';
   static const String _showTranslationKey = 'show_translation';
+  static const String _showTranscriptionKey = 'show_transcription';
   static const String _targetLanguageKey = 'target_language';
 
   final Future<SharedPreferences> Function() _loadPreferences;
