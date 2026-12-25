@@ -175,11 +175,11 @@ class _SettingsPanelState extends State<SettingsPanel> {
                 onChanged: (value) => setState(() {
                   _showTranslation = value;
                   if (!value) _showTranscription = true;
-                }),
+                }                ),
               ),
             ],
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: 4),
           Row(
             children: [
               const Icon(Icons.translate, size: 16, color: Colors.white70),
@@ -218,7 +218,7 @@ class _SettingsPanelState extends State<SettingsPanel> {
               ),
             ],
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: 4),
           Row(
             children: [
               Expanded(
@@ -242,7 +242,7 @@ class _SettingsPanelState extends State<SettingsPanel> {
                     fillColor: Colors.white.withOpacity(0.06),
                     contentPadding: const EdgeInsets.symmetric(
                       horizontal: 12,
-                      vertical: 12,
+                      vertical: 8,
                     ),
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(12),
@@ -360,7 +360,7 @@ class _PanelButton extends StatelessWidget {
         style: TextButton.styleFrom(
           backgroundColor: color,
           foregroundColor: Colors.white,
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(12),
           ),
