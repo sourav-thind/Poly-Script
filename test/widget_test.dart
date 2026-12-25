@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -461,6 +462,78 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byType(DragToResizeArea), findsOneWidget);
+  });
+
+  testWidgets('record button records transcription to a local file', (
+    WidgetTester tester,
+  ) async {
+    final store = _FakeApiKeyStore()..key = 'saved-key';
+    final gemini = _FakeGeminiLiveService();
+    final recorder = _FakeTranscriptionRecorder();
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: SubtitleOverlay(
+          keyStore: store,
+          gemini: gemini,
+          recorder: recorder,
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final recordButton = find.byKey(const ValueKey('record-transcription-button'));
+    expect(find.byTooltip('Record transcription'), findsOneWidget);
+
+    gemini.emitSubtitle('Hello before recording');
+    await tester.pumpAndSettle();
+    expect(recorder.lines, isEmpty);
+
+    await tester.tap(recordButton);
+    await tester.pumpAndSettle();
+    expect(recorder.started, isTrue);
+    expect(find.byTooltip('Stop recording'), findsOneWidget);
+
+    gemini.emitInterimSubtitle('Partial wor');
+    await tester.pumpAndSettle();
+    expect(recorder.lines, isEmpty);
+
+    gemini.emitInterimSubtitle('');
+    gemini.emitSubtitle('Final line one');
+    gemini.emitSubtitle('Final line two');
+    await tester.pumpAndSettle();
+
+    expect(recorder.lines, ['Final line one', 'Final line two']);
+
+    await tester.tap(recordButton);
+    await tester.pumpAndSettle();
+    expect(recorder.stopped, isTrue);
+    expect(find.byTooltip('Record transcription'), findsOneWidget);
+
+    gemini.emitSubtitle('After stopping');
+    await tester.pumpAndSettle();
+    expect(recorder.lines, ['Final line one', 'Final line two']);
+  });
+
+  test('TranscriptionRecorder writes final lines into a local file', () async {
+    final dir = await Directory.systemTemp.createTemp('poly_cript_recorder_');
+    addTearDown(() async {
+      if (dir.existsSync()) dir.deleteSync(recursive: true);
+    });
+
+    final recorder = TranscriptionRecorder(documentsDirectory: () async => dir);
+    final path = await recorder.start();
+    expect(recorder.isRecording, isTrue);
+    expect(path, contains('poly_cript'));
+    expect(path, endsWith('.txt'));
+
+    recorder.record('First line');
+    recorder.record('');
+    recorder.record('Second line');
+    await recorder.stop();
+
+    expect(recorder.isRecording, isFalse);
+    expect(await File(path).readAsString(), 'First line\nSecond line\n');
   });
 
   test('model constants remain unchanged and switch by mode', () async {
