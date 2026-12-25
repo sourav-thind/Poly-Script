@@ -110,12 +110,14 @@ class _SubtitleOverlayState extends State<SubtitleOverlay> {
       final key = await _keyStore.readKey();
       final includeMic = await _keyStore.readIncludeMicrophone();
       final showTranslation = await _keyStore.readShowTranslation();
+      final showTranscription = await _keyStore.readShowTranscription();
       final targetLanguage = await _keyStore.readTargetLanguage();
       if (!mounted) return;
       setState(() {
         _hasSavedKey = key != null;
         _includeMicrophone = includeMic;
         _showTranslation = showTranslation;
+        _showTranscription = showTranslation ? showTranscription : true;
         _targetLanguageCode = targetLanguage;
       });
       await _startListening();
@@ -250,14 +252,17 @@ class _SubtitleOverlayState extends State<SubtitleOverlay> {
     String? apiKey,
     bool includeMic,
     bool showTranslation,
+    bool showTranscription,
     String targetLanguageCode,
   ) async {
+    final effectiveShowTranscription = showTranslation ? showTranscription : true;
     try {
       if (apiKey != null) {
         await _keyStore.saveKey(apiKey);
       }
       await _keyStore.setIncludeMicrophone(includeMic);
       await _keyStore.setShowTranslation(showTranslation);
+      await _keyStore.setShowTranscription(effectiveShowTranscription);
       await _keyStore.setTargetLanguage(targetLanguageCode);
     } catch (error) {
       _setError('Could not save settings: $error');
@@ -269,6 +274,7 @@ class _SubtitleOverlayState extends State<SubtitleOverlay> {
       if (apiKey != null) _hasSavedKey = true;
       _includeMicrophone = includeMic;
       _showTranslation = showTranslation;
+      _showTranscription = effectiveShowTranscription;
       _targetLanguageCode = targetLanguageCode;
       _isSettingsOpen = false;
       _errorMessage = null;
