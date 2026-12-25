@@ -97,8 +97,8 @@ class _SettingsPanelState extends State<SettingsPanel> {
   @override
   Widget build(BuildContext context) {
     return Container(
-      margin: const EdgeInsets.all(10),
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+      margin: const EdgeInsets.all(6),
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
       decoration: BoxDecoration(
         color: Colors.black.withOpacity(0.85),
         borderRadius: BorderRadius.circular(24),
@@ -144,10 +144,10 @@ class _SettingsPanelState extends State<SettingsPanel> {
               ),
             ],
           ),
-          const SizedBox(height: 6),
+          const SizedBox(height: 3),
           Wrap(
-            spacing: 12,
-            runSpacing: 4,
+            spacing: 10,
+            runSpacing: 2,
             crossAxisAlignment: WrapCrossAlignment.center,
             children: [
               _PanelToggle(
