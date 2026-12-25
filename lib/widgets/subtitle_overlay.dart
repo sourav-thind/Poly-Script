@@ -476,7 +476,7 @@ class _SubtitleOverlayState extends State<SubtitleOverlay> {
                         ],
                       ),
                     ),
-                    if (_showTranslation) ...[
+                    if (_showTranslation && _showTranscription) ...[
                       const SizedBox(height: 6),
                       Container(
                         padding: const EdgeInsets.symmetric(
@@ -503,7 +503,10 @@ class _SubtitleOverlayState extends State<SubtitleOverlay> {
             Positioned(
               top: 8,
               left: 14,
-              child: _ModeBadge(showTranslation: _showTranslation),
+              child: _ModeBadge(
+                showTranslation: _showTranslation,
+                showTranscription: _showTranscription,
+              ),
             ),
           ],
         ),
@@ -516,15 +519,24 @@ class _SubtitleOverlayState extends State<SubtitleOverlay> {
 
 /// Small indicator in the top-left corner describing the current output mode.
 class _ModeBadge extends StatelessWidget {
-  const _ModeBadge({required this.showTranslation});
+  const _ModeBadge({
+    required this.showTranslation,
+    required this.showTranscription,
+  });
 
   final bool showTranslation;
+  final bool showTranscription;
 
   @override
   Widget build(BuildContext context) {
-    final color = showTranslation
-        ? const Color(0xFF34C759)
-        : const Color(0xFFFF453A);
+    final label = !_showTranslation
+        ? 'MONO MODE'
+        : (_showTranscription ? 'T-MODE' : 'TRANS MODE');
+    final color = !_showTranslation
+        ? const Color(0xFFFF453A)
+        : (_showTranscription
+              ? const Color(0xFF34C759)
+              : const Color(0xFF64D2FF));
 
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
@@ -534,7 +546,7 @@ class _ModeBadge extends StatelessWidget {
         border: Border.all(color: color.withOpacity(0.45)),
       ),
       child: Text(
-        showTranslation ? 'T-MODE' : 'MONO MODE',
+        label,
         style: TextStyle(
           color: color,
           fontSize: 10,
