@@ -202,10 +202,18 @@ void main() {
     );
     await tester.pumpAndSettle();
 
+    final transcriptionToggle = find.byKey(
+      const ValueKey('show-transcription-toggle'),
+    );
     final translationToggle = find.byKey(
       const ValueKey('show-translation-toggle'),
     );
+    expect(tester.widget<Checkbox>(transcriptionToggle).value, isTrue);
     expect(tester.widget<Checkbox>(translationToggle).value, isFalse);
+
+    await tester.tap(transcriptionToggle);
+    await tester.pump();
+    expect(tester.widget<Checkbox>(transcriptionToggle).value, isTrue);
 
     await tester.enterText(find.byType(TextField), 'saved-key');
     await tester.pump();
@@ -215,6 +223,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(store.showTranslation, isTrue);
+    expect(store.showTranscription, isTrue);
     expect(find.text('T-MODE'), findsOneWidget);
   });
 
@@ -241,9 +250,66 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('T-MODE'), findsOneWidget);
-    expect(find.text('Translation…'), findsOneWidget);
+    expect(find.text('Translation�?�'), findsOneWidget);
     expect(find.byTooltip('Settings'), findsOneWidget);
     expect(find.byTooltip('Close'), findsOneWidget);
+  });
+
+  testWidgets('transcription can be turned off only when translation is on', (
+    WidgetTester tester,
+  ) async {
+    final store = _FakeApiKeyStore();
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: SubtitleOverlay(
+          keyStore: store,
+          gemini: _FakeGeminiLiveService(),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final transcriptionToggle = find.byKey(
+      const ValueKey('show-transcription-toggle'),
+    );
+    final translationToggle = find.byKey(
+      const ValueKey('show-translation-toggle'),
+    );
+
+    await tester.enterText(find.byType(TextField), 'saved-key');
+    await tester.pump();
+    await tester.tap(translationToggle);
+    await tester.pump();
+    await tester.tap(transcriptionToggle);
+    await tester.pump();
+    await tester.tap(find.text('Save'));
+    await tester.pumpAndSettle();
+
+    expect(store.showTranslation, isTrue);
+    expect(store.showTranscription, isFalse);
+  });
+
+  testWidgets('translation-only mode shows translation in main subtitle area', (
+    WidgetTester tester,
+  ) async {
+    final store = _FakeApiKeyStore()
+      ..key = 'saved-key'
+      ..showTranslation = true
+      ..showTranscription = false;
+    final gemini = _FakeGeminiLiveService();
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: SubtitleOverlay(keyStore: store, gemini: gemini),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('TRANS MODE'), findsOneWidget);
+    gemini.emitTranslation('Bonjour');
+    await tester.pumpAndSettle();
+    expect(find.text('Bonjour'), findsOneWidget);
   });
 
   testWidgets('target language defaults to French and can be saved', (
