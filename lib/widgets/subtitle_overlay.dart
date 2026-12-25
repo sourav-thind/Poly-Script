@@ -352,13 +352,26 @@ class _SubtitleOverlayState extends State<SubtitleOverlay> {
       : _appendSubtitle(_translation, _interimTranslation);
 
   String get _message {
-    if (_displaySubtitle.isNotEmpty) return _displaySubtitle;
+    if (_showTranscription && _displaySubtitle.isNotEmpty) {
+      return _displaySubtitle;
+    }
+    if (!_showTranscription && _showTranslation && _displayTranslation.isNotEmpty) {
+      return _displayTranslation;
+    }
     if (_errorMessage != null) return _errorMessage!;
-    if (_isListening) return 'Listening for subtitles…';
+    if (_isListening) return 'Listening for subtitles�?�';
     return 'Add your Gemini API key in Settings';
   }
 
-  bool get _messageIsError => _displaySubtitle.isEmpty && _errorMessage != null;
+  bool get _messageIsError {
+    final hasPrimaryText = _showTranscription
+        ? _displaySubtitle.isNotEmpty
+        : (_showTranslation && _displayTranslation.isNotEmpty);
+    return !hasPrimaryText && _errorMessage != null;
+  }
+
+  bool get _primaryIsInterim =>
+      _showTranscription ? _interimSubtitle.isNotEmpty : _interimTranslation.isNotEmpty;
 
   @override
   Widget build(BuildContext context) {
@@ -371,13 +384,21 @@ class _SubtitleOverlayState extends State<SubtitleOverlay> {
             hasSavedKey: _hasSavedKey,
             includeMicrophone: _includeMicrophone,
             showTranslation: _showTranslation,
+            showTranscription: _showTranscription,
             targetLanguageCode: _targetLanguageCode,
-            onSave: (apiKey, includeMic, showTranslation, targetLanguageCode) =>
-                unawaited(
+            onSave:
+                (
+                  apiKey,
+                  includeMic,
+                  showTranslation,
+                  showTranscription,
+                  targetLanguageCode,
+                ) => unawaited(
                   _saveSettings(
                     apiKey,
                     includeMic,
                     showTranslation,
+                    showTranscription,
                     targetLanguageCode,
                   ),
                 ),
@@ -430,7 +451,7 @@ class _SubtitleOverlayState extends State<SubtitleOverlay> {
                               statusColor: _statusColor,
                               message: _message,
                               isError: _messageIsError,
-                              isInterim: _interimSubtitle.isNotEmpty,
+                              isInterim: _primaryIsInterim,
                             ),
                           ),
                           const SizedBox(width: 14),
