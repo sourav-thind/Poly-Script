@@ -132,13 +132,30 @@ class _SettingsPanelState extends State<SettingsPanel> {
                 ),
               ),
               const SizedBox(width: 12),
+              Text(
+                widget.hasSavedKey ? 'Key saved' : 'No key set',
+                style: TextStyle(
+                  color: widget.hasSavedKey
+                      ? const Color(0xFF34C759)
+                      : Colors.white.withOpacity(0.5),
+                  fontSize: 12,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 6),
+          Wrap(
+            spacing: 12,
+            runSpacing: 4,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
               _PanelToggle(
                 checkboxKey: const ValueKey('include-microphone-toggle'),
                 label: 'Include microphone',
                 value: _includeMic,
                 onChanged: (value) => setState(() => _includeMic = value),
               ),
-              const SizedBox(width: 12),
               _PanelToggle(
                 checkboxKey: const ValueKey('show-transcription-toggle'),
                 label: 'Show transcription',
@@ -151,7 +168,6 @@ class _SettingsPanelState extends State<SettingsPanel> {
                   }
                 }),
               ),
-              const SizedBox(width: 12),
               _PanelToggle(
                 checkboxKey: const ValueKey('show-translation-toggle'),
                 label: 'Show translation',
@@ -160,17 +176,6 @@ class _SettingsPanelState extends State<SettingsPanel> {
                   _showTranslation = value;
                   if (!value) _showTranscription = true;
                 }),
-              ),
-              const SizedBox(width: 12),
-              Text(
-                widget.hasSavedKey ? 'Key saved' : 'No key set',
-                style: TextStyle(
-                  color: widget.hasSavedKey
-                      ? const Color(0xFF34C759)
-                      : Colors.white.withOpacity(0.5),
-                  fontSize: 12,
-                  fontWeight: FontWeight.w600,
-                ),
               ),
             ],
           ),

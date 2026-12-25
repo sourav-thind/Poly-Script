@@ -529,12 +529,12 @@ class _ModeBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final label = !_showTranslation
+    final label = !showTranslation
         ? 'MONO MODE'
-        : (_showTranscription ? 'T-MODE' : 'TRANS MODE');
-    final color = !_showTranslation
+        : (showTranscription ? 'T-MODE' : 'TRANS MODE');
+    final color = !showTranslation
         ? const Color(0xFFFF453A)
-        : (_showTranscription
+        : (showTranscription
               ? const Color(0xFF34C759)
               : const Color(0xFF64D2FF));
 
