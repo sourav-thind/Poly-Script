@@ -49,6 +49,7 @@ class _SubtitleOverlayState extends State<SubtitleOverlay> {
   bool _hasSavedKey = false;
   bool _includeMicrophone = false;
   bool _showTranslation = false;
+  bool _showTranscription = true;
   String _targetLanguageCode = defaultTargetLanguageCode;
   String _subtitle = '';
   String _translation = '';
