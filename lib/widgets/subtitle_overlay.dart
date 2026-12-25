@@ -314,6 +314,30 @@ class _SubtitleOverlayState extends State<SubtitleOverlay> {
     }
   }
 
+  Future<void> _toggleRecording() async {
+    if (_isRecording) {
+      await _recorder.stop();
+      if (!mounted) return;
+      setState(() => _isRecording = false);
+      return;
+    }
+
+    try {
+      await _recorder.start();
+    } catch (error) {
+      _setError('Could not start recording: $error');
+      return;
+    }
+    if (!mounted) {
+      await _recorder.stop();
+      return;
+    }
+    setState(() {
+      _isRecording = true;
+      _errorMessage = null;
+    });
+  }
+
   void _setError(String message) {
     if (!mounted) return;
     setState(() => _errorMessage = message);
@@ -457,6 +481,28 @@ class _SubtitleOverlayState extends State<SubtitleOverlay> {
                       ),
                       child: Row(
                         children: [
+                          IconButton(
+                            key: const ValueKey('record-transcription-button'),
+                            tooltip: _isRecording
+                                ? 'Stop recording'
+                                : 'Record transcription',
+                            onPressed: () => unawaited(_toggleRecording()),
+                            padding: EdgeInsets.zero,
+                            constraints: const BoxConstraints(
+                              minWidth: 32,
+                              minHeight: 32,
+                            ),
+                            icon: Icon(
+                              _isRecording
+                                  ? Icons.stop_circle
+                                  : Icons.fiber_manual_record,
+                              size: 20,
+                              color: _isRecording
+                                  ? const Color(0xFFFF453A)
+                                  : Colors.white70,
+                            ),
+                          ),
+                          const SizedBox(width: 6),
                           const _DragHandle(),
                           const SizedBox(width: 14),
                           Expanded(

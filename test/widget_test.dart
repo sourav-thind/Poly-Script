@@ -6,6 +6,7 @@ import 'package:window_manager/legacy.dart' show DragToResizeArea;
 
 import 'package:poly_cript/services/api_key_store.dart';
 import 'package:poly_cript/services/gemini_live_service.dart';
+import 'package:poly_cript/services/transcription_recorder.dart';
 import 'package:poly_cript/services/translation_languages.dart';
 import 'package:poly_cript/widgets/subtitle_overlay.dart';
 
@@ -109,6 +110,29 @@ class _FakeGeminiLiveService extends GeminiLiveService {
     await _translations.close();
     await _interimSubtitles.close();
     await _interimTranslations.close();
+  }
+}
+
+class _FakeTranscriptionRecorder extends TranscriptionRecorder {
+  bool started = false;
+  bool stopped = false;
+  final List<String> lines = <String>[];
+
+  @override
+  Future<String> start() async {
+    started = true;
+    return 'transcription.txt';
+  }
+
+  @override
+  void record(String text) {
+    if (started && !stopped) lines.add(text.trim());
+  }
+
+  @override
+  Future<String?> stop() async {
+    stopped = true;
+    return started ? 'transcription.txt' : null;
   }
 }
 
