@@ -397,7 +397,7 @@ class _SubtitleOverlayState extends State<SubtitleOverlay> {
       return _displayTranslation;
     }
     if (_errorMessage != null) return _errorMessage!;
-    if (_isListening) return 'Listening for subtitles�?�';
+    if (_isListening) return 'Listening for subtitles…';
     return 'Add your Gemini API key in Settings';
   }
 
