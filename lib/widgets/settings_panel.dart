@@ -8,14 +8,14 @@ import '../services/translation_languages.dart';
 ///
 /// Lets each user paste their own Gemini API key, opt into capturing
 /// microphone audio alongside system audio, choose the translation target
-/// language, and choose between showing the source transcription or its
-/// translation.
+/// language, and choose which subtitle outputs are visible.
 class SettingsPanel extends StatefulWidget {
   const SettingsPanel({
     super.key,
     required this.hasSavedKey,
     required this.includeMicrophone,
     required this.showTranslation,
+    required this.showTranscription,
     required this.targetLanguageCode,
     required this.onSave,
     required this.onRemove,
@@ -28,18 +28,21 @@ class SettingsPanel extends StatefulWidget {
   /// Whether microphone audio is currently enabled.
   final bool includeMicrophone;
 
-  /// Whether translated text should be shown instead of the transcription.
+  /// Whether translated text should be shown.
   final bool showTranslation;
+
+  /// Whether source transcription should be shown.
+  final bool showTranscription;
 
   /// BCP-47 code of the currently selected translation target language.
   final String targetLanguageCode;
 
-  /// Called with a new key (or `null` to keep the existing one), the mic and
-  /// translation preferences, and the chosen target language code.
+  /// Called with a new key (or `null` to keep the existing one) and settings.
   final void Function(
     String? apiKey,
     bool includeMicrophone,
     bool showTranslation,
+    bool showTranscription,
     String targetLanguageCode,
   )
   onSave;
@@ -59,6 +62,7 @@ class _SettingsPanelState extends State<SettingsPanel> {
   bool _obscure = true;
   late bool _includeMic = widget.includeMicrophone;
   late bool _showTranslation = widget.showTranslation;
+  late bool _showTranscription = widget.showTranscription;
   late String _targetLanguageCode = widget.targetLanguageCode;
 
   @override
