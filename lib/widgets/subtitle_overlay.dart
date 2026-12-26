@@ -666,6 +666,15 @@ class _SubtitleOverlayState extends State<SubtitleOverlay> {
   }
 }
 
+class _WindowCloseListener with WindowListener {
+  _WindowCloseListener(this._onClose);
+
+  final void Function() _onClose;
+
+  @override
+  void onWindowClose() => _onClose();
+}
+
 /// Small indicator in the top-left corner describing the current output mode.
 class _ModeBadge extends StatelessWidget {
   const _ModeBadge({
