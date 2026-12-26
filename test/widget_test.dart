@@ -530,15 +530,10 @@ void main() {
     recorder.record('Bonjour,');
     recorder.record('ça va');
     recorder.record('très bien !');
-    recorder.record('First', source: 'translation');
-    recorder.record('sentence.', source: 'translation');
     await recorder.stop();
 
     expect(recorder.isRecording, isFalse);
-    expect(
-      await File(path).readAsString(),
-      'Bonjour, ça va très bien !\nFirst sentence.\n',
-    );
+    expect(await File(path).readAsString(), 'Bonjour, ça va très bien !\n');
   });
 
   test('TranscriptionRecorder assembles streamed fragments into sentences', () async {
@@ -562,63 +557,22 @@ void main() {
     recorder.record('studied the staircase.');
     recorder.record('and made the');
     recorder.record('expression of a man');
-    recorder.record('Bonjour.', source: 'translation');
-    recorder.record('Je suis', source: 'translation');
-    recorder.record('en train de', source: 'translation');
-    recorder.record('vérifier', source: 'translation');
-    recorder.record('les compétences', source: 'translation');
-    recorder.record('de mes', source: 'translation');
-    recorder.record('applications.', source: 'translation');
 
     await Future<void>.delayed(const Duration(milliseconds: 50));
     expect(
       await File(path).readAsString(),
-      'on my floor while another studied the staircase.\n'
-      'Bonjour.\n'
-      'Je suis en train de vérifier les compétences de mes applications.\n',
+      'on my floor while another studied the staircase.\n',
     );
 
     await recorder.stop();
     expect(
       await File(path).readAsString(),
       'on my floor while another studied the staircase.\n'
-      'Bonjour.\n'
-      'Je suis en train de vérifier les compétences de mes applications.\n'
       'and made the expression of a man\n',
     );
   });
 
-  testWidgets('records translated text in translation-only mode', (
-    WidgetTester tester,
-  ) async {
-    final store = _FakeApiKeyStore()
-      ..key = 'saved-key'
-      ..showTranslation = true
-      ..showTranscription = false;
-    final gemini = _FakeGeminiLiveService();
-    final recorder = _FakeTranscriptionRecorder();
-
-    await tester.pumpWidget(
-      MaterialApp(
-        home: SubtitleOverlay(
-          keyStore: store,
-          gemini: gemini,
-          recorder: recorder,
-        ),
-      ),
-    );
-    await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const ValueKey('record-transcription-button')));
-    await tester.pumpAndSettle();
-
-    gemini.emitSubtitle('Hello world');
-    gemini.emitTranslation('Bonjour le monde');
-    await tester.pumpAndSettle();
-
-    expect(recorder.lines, ['Bonjour le monde']);
-  });
-
-  testWidgets('records both source and translated text when both are shown', (
+  testWidgets('records only source transcription, never translation', (
     WidgetTester tester,
   ) async {
     final store = _FakeApiKeyStore()
@@ -645,7 +599,7 @@ void main() {
     gemini.emitTranslation('Bonjour le monde');
     await tester.pumpAndSettle();
 
-    expect(recorder.lines, ['Hello world', 'Bonjour le monde']);
+    expect(recorder.lines, ['Hello world']);
   });
 
   test('model constants remain unchanged and switch by mode', () async {
