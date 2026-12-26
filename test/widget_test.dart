@@ -527,15 +527,65 @@ void main() {
     expect(path, contains('poly_cript'));
     expect(path, endsWith('.txt'));
 
-    recorder.record('First line');
-    recorder.record('');
-    recorder.record('Bonjour, ça va très bien !');
+    recorder.record('Bonjour,');
+    recorder.record('ça va');
+    recorder.record('très bien !');
+    recorder.record('First', source: 'translation');
+    recorder.record('sentence.', source: 'translation');
     await recorder.stop();
 
     expect(recorder.isRecording, isFalse);
     expect(
       await File(path).readAsString(),
-      'First line\nBonjour, ça va très bien !\n',
+      'Bonjour, ça va très bien !\nFirst sentence.\n',
+    );
+  });
+
+  test('TranscriptionRecorder assembles streamed fragments into sentences', () async {
+    final dir = await Directory.systemTemp.createTemp('poly_cript_recorder_');
+    addTearDown(() async {
+      if (dir.existsSync()) dir.deleteSync(recursive: true);
+    });
+
+    final recorder = TranscriptionRecorder(
+      documentsDirectory: () async => dir,
+      idleFlushDelay: const Duration(milliseconds: 50),
+    );
+    final path = await recorder.start();
+
+    for (final chunk in [
+      'on my floor',
+      'while another',
+      'studied the staircase.',
+      'and made the',
+      'expression of a man',
+      'who was mentally',
+      'increasing his',
+    ]) {
+      recorder.record(chunk);
+    }
+    for (final chunk in [
+      'Bonjour.',
+      'Je suis',
+      'en train de',
+      'vérifier',
+      'les compétences',
+      'de mes',
+      'applications.',
+    ]) {
+      recorder.record(chunk, source: 'translation');
+    }
+
+    await Future<void>.delayed(const Duration(milliseconds: 80));
+    expect(await File(path).readAsString(), isEmpty);
+
+    await recorder.stop();
+    expect(
+      await File(path).readAsString(),
+      'on my floor while another studied the staircase. and made the '
+      'expression of a man who was mentally increasing his\n'
+      'Bonjour. Je suis en train de vérifier les compétences de mes '
+      'applications.\n',
     );
   });
 
