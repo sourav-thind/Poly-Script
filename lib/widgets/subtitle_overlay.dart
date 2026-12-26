@@ -77,6 +77,7 @@ class _SubtitleOverlayState extends State<SubtitleOverlay> {
     _keyStore = widget.keyStore ?? ApiKeyStore();
     _recorder = widget.recorder ?? TranscriptionRecorder();
 
+    _windowListener = _WindowCloseListener(_requestClose);
     windowManager.addListener(_windowListener);
     unawaited(windowManager.setPreventClose(true));
 
@@ -109,8 +110,11 @@ class _SubtitleOverlayState extends State<SubtitleOverlay> {
     unawaited(_loadSettings());
   }
 
+  late final WindowListener _windowListener;
+
   @override
   void dispose() {
+    windowManager.removeListener(_windowListener);
     _subtitleSub?.cancel();
     _translationSub?.cancel();
     _interimSubtitleSub?.cancel();
@@ -119,6 +123,7 @@ class _SubtitleOverlayState extends State<SubtitleOverlay> {
     _errorSub?.cancel();
     unawaited(_stopCapture());
     unawaited(_recorder.stop());
+    unawaited(_recorder.discardSession());
     unawaited(_gemini.dispose());
     super.dispose();
   }
