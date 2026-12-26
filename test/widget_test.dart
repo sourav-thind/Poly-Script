@@ -787,6 +787,40 @@ void main() {
     expect(File(secondPath).existsSync(), isFalse);
   });
 
+  testWidgets('save transcription prompt fits the 800x160 window', (
+    WidgetTester tester,
+  ) async {
+    tester.view.physicalSize = const Size(800, 160);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    final store = _FakeApiKeyStore()..key = 'saved-key';
+    final gemini = _FakeGeminiLiveService();
+    final recorder = _FakeTranscriptionRecorder();
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: SubtitleOverlay(
+          keyStore: store,
+          gemini: gemini,
+          recorder: recorder,
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    gemini.emitSubtitle('Keep this sentence.');
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('close-button')));
+    await tester.pumpAndSettle();
+
+    expect(tester.takeException(), isNull);
+    expect(find.byKey(const ValueKey('save-transcription-dialog')), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('save-transcription-cancel-button')));
+    await tester.pumpAndSettle();
+  });
+
   test('model constants remain unchanged and switch by mode', () async {
     final service = GeminiLiveService();
 
