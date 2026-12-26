@@ -78,12 +78,16 @@ class _SubtitleOverlayState extends State<SubtitleOverlay> {
 
     _subtitleSub = _gemini.subtitleStream.listen((text) {
       if (!mounted) return;
-      if (_showTranscription) _recorder.record(text);
+      if (_showTranscription) {
+        _recorder.record(text, source: 'transcription');
+      }
       setState(() => _subtitle = _appendSubtitle(_subtitle, text));
     });
     _translationSub = _gemini.translationStream.listen((text) {
       if (!mounted) return;
-      if (_showTranslation) _recorder.record(text);
+      if (_showTranslation) {
+        _recorder.record(text, source: 'translation');
+      }
       setState(() => _translation = _appendSubtitle(_translation, text));
     });
     _interimSubtitleSub = _gemini.interimSubtitleStream.listen((text) {
