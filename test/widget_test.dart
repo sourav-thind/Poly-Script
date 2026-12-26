@@ -121,9 +121,10 @@ class _FakeTranscriptionRecorder extends TranscriptionRecorder {
   bool sessionSaved = false;
   bool sessionDiscarded = false;
   final List<String> lines = <String>[];
+  final List<String> sessionLines = <String>[];
 
   @override
-  bool get hasSessionContent => sessionStarted && lines.isNotEmpty;
+  bool get hasSessionContent => sessionStarted && sessionLines.isNotEmpty;
 
   @override
   Future<String> startSession() async {
@@ -139,7 +140,8 @@ class _FakeTranscriptionRecorder extends TranscriptionRecorder {
 
   @override
   void record(String text) {
-    if (sessionStarted && !stopped) lines.add(text.trim());
+    if (started && !stopped) lines.add(text.trim());
+    if (sessionStarted && !stopped) sessionLines.add(text.trim());
   }
 
   @override
