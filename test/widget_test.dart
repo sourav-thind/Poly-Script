@@ -126,7 +126,7 @@ class _FakeTranscriptionRecorder extends TranscriptionRecorder {
   }
 
   @override
-  void record(String text, {String source = 'source'}) {
+  void record(String text) {
     if (started && !stopped) lines.add(text.trim());
   }
 
