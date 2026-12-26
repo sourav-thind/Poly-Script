@@ -574,14 +574,16 @@ void main() {
     expect(
       await File(path).readAsString(),
       'on my floor while another studied the staircase.\n'
-      'Bonjour. Je suis en train de vérifier les compétences de mes applications.\n',
+      'Bonjour.\n'
+      'Je suis en train de vérifier les compétences de mes applications.\n',
     );
 
     await recorder.stop();
     expect(
       await File(path).readAsString(),
       'on my floor while another studied the staircase.\n'
-      'Bonjour. Je suis en train de vérifier les compétences de mes applications.\n'
+      'Bonjour.\n'
+      'Je suis en train de vérifier les compétences de mes applications.\n'
       'and made the expression of a man\n',
     );
   });
