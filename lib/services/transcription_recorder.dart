@@ -28,8 +28,8 @@ class TranscriptionRecorder {
 
   IOSink? _sink;
   File? _file;
-  final Map<String, String> _pending = <String, String>{};
-  final Map<String, Timer> _timers = <String, Timer>{};
+  String _pending = '';
+  Timer? _flushTimer;
 
   bool get isRecording => _sink != null;
 
@@ -59,39 +59,38 @@ class TranscriptionRecorder {
 
     _file = file;
     _sink = sink;
+    _pending = '';
     return file.path;
   }
 
-  /// Buffers [text] for the given [source] and writes complete lines.
-  void record(String text, {String source = 'source'}) {
+  /// Buffers [text] and writes complete lines to the recording file.
+  void record(String text) {
     final sink = _sink;
     if (sink == null) return;
     final trimmed = text.trim();
     if (trimmed.isEmpty) return;
 
-    final current = _pending[source] ?? '';
-    final combined = current.isEmpty
+    final combined = _pending.isEmpty
         ? trimmed
-        : '$current $trimmed'.replaceAll(RegExp(r'\s+'), ' ').trim();
+        : '$_pending $trimmed'.replaceAll(RegExp(r'\s+'), ' ').trim();
 
-    _timers[source]?.cancel();
+    _flushTimer?.cancel();
     if (_sentenceEnd.hasMatch(combined) || combined.length >= _maxLineLength) {
-      _pending.remove(source);
-      _timers.remove(source);
+      _pending = '';
       sink.writeln(combined);
       return;
     }
 
-    _pending[source] = combined;
-    _timers[source] = Timer(idleFlushDelay, () => _flush(source));
+    _pending = combined;
+    _flushTimer = Timer(idleFlushDelay, _flush);
   }
 
-  void _flush(String source) {
+  void _flush() {
+    _flushTimer?.cancel();
     final sink = _sink;
-    if (sink == null) return;
-    _timers.remove(source)?.cancel();
-    final pending = _pending.remove(source);
-    if (pending == null || pending.trim().isEmpty) return;
+    final pending = _pending;
+    _pending = '';
+    if (sink == null || pending.trim().isEmpty) return;
     sink.writeln(pending.trim());
   }
 
@@ -101,13 +100,7 @@ class TranscriptionRecorder {
     final file = _file;
     if (sink == null) return null;
 
-    for (final source in _pending.keys.toList()) {
-      _flush(source);
-    }
-    for (final timer in _timers.values) {
-      timer.cancel();
-    }
-    _timers.clear();
+    _flush();
     _sink = null;
     _file = null;
 
