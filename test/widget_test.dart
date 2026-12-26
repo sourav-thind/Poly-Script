@@ -551,6 +551,10 @@ void main() {
       documentsDirectory: () async => dir,
       idleFlushDelay: const Duration(seconds: 10),
     );
+    addTearDown(() async {
+      await recorder.stop();
+      if (dir.existsSync()) dir.deleteSync(recursive: true);
+    });
     final path = await recorder.start();
 
     recorder.record('on my floor');
@@ -566,6 +570,7 @@ void main() {
     recorder.record('de mes', source: 'translation');
     recorder.record('applications.', source: 'translation');
 
+    await Future<void>.delayed(const Duration(milliseconds: 50));
     expect(
       await File(path).readAsString(),
       'on my floor while another studied the staircase.\n'
