@@ -357,7 +357,7 @@ class _SubtitleOverlayState extends State<SubtitleOverlay> {
 
     var hasContent = false;
     try {
-      hasContent = await _recorder.hasSessionContent;
+      hasContent = _recorder.hasSessionContent;
     } catch (_) {}
     if (!mounted) return;
 

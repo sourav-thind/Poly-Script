@@ -143,9 +143,7 @@ class TranscriptionRecorder {
     if (sessionPath == null) return;
     final file = File(sessionPath);
     if (file.existsSync()) {
-      try {
-        file.deleteSync();
-      } on FileSystemException {}
+      file.deleteSync();
     }
   }
 
