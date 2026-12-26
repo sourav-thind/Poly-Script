@@ -117,7 +117,19 @@ class _FakeGeminiLiveService extends GeminiLiveService {
 class _FakeTranscriptionRecorder extends TranscriptionRecorder {
   bool started = false;
   bool stopped = false;
+  bool sessionStarted = false;
+  bool sessionSaved = false;
+  bool sessionDiscarded = false;
   final List<String> lines = <String>[];
+
+  @override
+  bool get hasSessionContent => sessionStarted && lines.isNotEmpty;
+
+  @override
+  Future<String> startSession() async {
+    sessionStarted = true;
+    return 'session.txt';
+  }
 
   @override
   Future<String> start() async {
@@ -127,13 +139,24 @@ class _FakeTranscriptionRecorder extends TranscriptionRecorder {
 
   @override
   void record(String text) {
-    if (started && !stopped) lines.add(text.trim());
+    if (sessionStarted && !stopped) lines.add(text.trim());
   }
 
   @override
   Future<String?> stop() async {
     stopped = true;
     return started ? 'transcription.txt' : null;
+  }
+
+  @override
+  Future<String?> saveSession() async {
+    sessionSaved = true;
+    return 'saved.txt';
+  }
+
+  @override
+  Future<void> discardSession() async {
+    sessionDiscarded = true;
   }
 }
 
