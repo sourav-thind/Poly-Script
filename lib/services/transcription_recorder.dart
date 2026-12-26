@@ -1,20 +1,35 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:path_provider/path_provider.dart';
 
 /// Appends final source-language transcription chunks to a local text file.
 ///
-/// Each recording session writes to a timestamped file inside a `poly_cript`
-/// folder under the user's documents directory.
+/// Gemini Live streams transcription in small fragments, so incoming chunks are
+/// buffered until a sentence boundary (or a short pause) before being written
+/// as a single line. Each recording session writes to a timestamped file inside
+/// a `poly_cript` folder under the user's documents directory.
 class TranscriptionRecorder {
-  TranscriptionRecorder({Future<Directory> Function()? documentsDirectory})
-    : _documentsDirectory =
-          documentsDirectory ?? getApplicationDocumentsDirectory;
+  TranscriptionRecorder({
+    Future<Directory> Function()? documentsDirectory,
+    this.idleFlushDelay = const Duration(seconds: 2),
+  }) : _documentsDirectory =
+           documentsDirectory ?? getApplicationDocumentsDirectory;
 
   final Future<Directory> Function() _documentsDirectory;
 
+  /// How long to wait after the last chunk before writing an unpunctuated line.
+  final Duration idleFlushDelay;
+
+  static const int _maxLineLength = 400;
+  static final RegExp _sentenceEnd = RegExp(
+    r'[.!?…।۔؟。！？]["”’\x27)\]]*$',
+  );
+
   IOSink? _sink;
   File? _file;
+  final Map<String, String> _pending = <String, String>{};
+  final Map<String, Timer> _timers = <String, Timer>{};
 
   bool get isRecording => _sink != null;
 
@@ -47,22 +62,55 @@ class TranscriptionRecorder {
     return file.path;
   }
 
-  /// Appends [text] as a line in the active recording file.
-  void record(String text) {
+  /// Buffers [text] for the given [source] and writes complete lines.
+  void record(String text, {String source = 'source'}) {
     final sink = _sink;
     if (sink == null) return;
     final trimmed = text.trim();
     if (trimmed.isEmpty) return;
-    sink.writeln(trimmed);
+
+    final current = _pending[source] ?? '';
+    final combined = current.isEmpty
+        ? trimmed
+        : '$current $trimmed'.replaceAll(RegExp(r'\s+'), ' ').trim();
+
+    _timers[source]?.cancel();
+    if (_sentenceEnd.hasMatch(combined) || combined.length >= _maxLineLength) {
+      _pending.remove(source);
+      _timers.remove(source);
+      sink.writeln(combined);
+      return;
+    }
+
+    _pending[source] = combined;
+    _timers[source] = Timer(idleFlushDelay, () => _flush(source));
   }
 
-  /// Flushes and closes the active recording file, returning its path.
+  void _flush(String source) {
+    final sink = _sink;
+    if (sink == null) return;
+    _timers.remove(source)?.cancel();
+    final pending = _pending.remove(source);
+    if (pending == null || pending.trim().isEmpty) return;
+    sink.writeln(pending.trim());
+  }
+
+  /// Flushes any buffered text and closes the active recording file.
   Future<String?> stop() async {
     final sink = _sink;
     final file = _file;
+    if (sink == null) return null;
+
+    for (final source in _pending.keys.toList()) {
+      _flush(source);
+    }
+    for (final timer in _timers.values) {
+      timer.cancel();
+    }
+    _timers.clear();
     _sink = null;
     _file = null;
-    if (sink == null) return null;
+
     await sink.flush();
     await sink.close();
     return file?.path;
