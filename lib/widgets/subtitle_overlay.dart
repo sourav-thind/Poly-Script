@@ -179,6 +179,10 @@ class _SubtitleOverlayState extends State<SubtitleOverlay> {
       _interimTranslation = '';
     });
 
+    try {
+      await _recorder.startSession();
+    } catch (_) {}
+
     await _gemini.connect(
       key,
       showTranslation: _showTranslation,
@@ -347,6 +351,83 @@ class _SubtitleOverlayState extends State<SubtitleOverlay> {
     });
   }
 
+  Future<void> _requestClose() async {
+    if (_closeRequested || !mounted) return;
+    _closeRequested = true;
+
+    var hasContent = false;
+    try {
+      hasContent = await _recorder.hasSessionContent;
+    } catch (_) {}
+    if (!mounted) return;
+
+    if (hasContent) {
+      final choice = await showDialog<String>(
+        context: context,
+        barrierDismissible: false,
+        builder: (context) => AlertDialog(
+          key: const ValueKey('save-transcription-dialog'),
+          title: const Text(
+            'Save transcription?',
+            style: TextStyle(fontSize: 16),
+          ),
+          content: const Text(
+            'Keep this session\'s transcription?',
+            style: TextStyle(fontSize: 13),
+          ),
+          contentPadding: const EdgeInsets.symmetric(
+            horizontal: 20,
+            vertical: 8,
+          ),
+          actionsPadding: const EdgeInsets.symmetric(
+            horizontal: 8,
+            vertical: 4,
+          ),
+          actions: [
+            TextButton(
+              key: const ValueKey('save-transcription-discard-button'),
+              onPressed: () => Navigator.pop(context, 'discard'),
+              child: const Text("Don't save"),
+            ),
+            TextButton(
+              key: const ValueKey('save-transcription-cancel-button'),
+              onPressed: () => Navigator.pop(context, 'cancel'),
+              child: const Text('Cancel'),
+            ),
+            TextButton(
+              key: const ValueKey('save-transcription-save-button'),
+              onPressed: () => Navigator.pop(context, 'save'),
+              child: const Text('Save'),
+            ),
+          ],
+        ),
+      );
+
+      if (!mounted) return;
+      if (choice == null || choice == 'cancel') {
+        _closeRequested = false;
+        return;
+      }
+      try {
+        if (choice == 'save') {
+          await _recorder.saveSession();
+        } else {
+          await _recorder.discardSession();
+        }
+      } catch (_) {}
+    }
+
+    await _finishClose();
+  }
+
+  Future<void> _finishClose() async {
+    try {
+      await _recorder.discardSession();
+    } catch (_) {}
+    await windowManager.setPreventClose(false);
+    await windowManager.destroy();
+  }
+
   void _setError(String message) {
     if (!mounted) return;
     setState(() => _errorMessage = message);
@@ -354,9 +435,7 @@ class _SubtitleOverlayState extends State<SubtitleOverlay> {
 
   String _appendSubtitle(String current, String chunk) {
     final combined = current.isEmpty ? chunk : '$current $chunk';
-    final normalized = combined.replaceAll(RegExp(r'\s+'), ' ').trim();
-    if (normalized.length <= 300) return normalized;
-    return normalized.substring(normalized.length - 300).trimLeft();
+    return combined.replaceAll(RegExp(r'\s+'), ' ').trim();
   }
 
   String get _statusLabel {
@@ -534,8 +613,9 @@ class _SubtitleOverlayState extends State<SubtitleOverlay> {
                             ),
                           ),
                           IconButton(
+                            key: const ValueKey('close-button'),
                             tooltip: 'Close',
-                            onPressed: () => unawaited(windowManager.close()),
+                            onPressed: () => unawaited(_requestClose()),
                             icon: const Icon(
                               Icons.close,
                               size: 20,
