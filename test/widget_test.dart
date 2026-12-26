@@ -549,43 +549,35 @@ void main() {
 
     final recorder = TranscriptionRecorder(
       documentsDirectory: () async => dir,
-      idleFlushDelay: const Duration(milliseconds: 50),
+      idleFlushDelay: const Duration(seconds: 10),
     );
     final path = await recorder.start();
 
-    for (final chunk in [
-      'on my floor',
-      'while another',
-      'studied the staircase.',
-      'and made the',
-      'expression of a man',
-      'who was mentally',
-      'increasing his',
-    ]) {
-      recorder.record(chunk);
-    }
-    for (final chunk in [
-      'Bonjour.',
-      'Je suis',
-      'en train de',
-      'vérifier',
-      'les compétences',
-      'de mes',
-      'applications.',
-    ]) {
-      recorder.record(chunk, source: 'translation');
-    }
+    recorder.record('on my floor');
+    recorder.record('while another');
+    recorder.record('studied the staircase.');
+    recorder.record('and made the');
+    recorder.record('expression of a man');
+    recorder.record('Bonjour.', source: 'translation');
+    recorder.record('Je suis', source: 'translation');
+    recorder.record('en train de', source: 'translation');
+    recorder.record('vérifier', source: 'translation');
+    recorder.record('les compétences', source: 'translation');
+    recorder.record('de mes', source: 'translation');
+    recorder.record('applications.', source: 'translation');
 
-    await Future<void>.delayed(const Duration(milliseconds: 80));
-    expect(await File(path).readAsString(), isEmpty);
+    expect(
+      await File(path).readAsString(),
+      'on my floor while another studied the staircase.\n'
+      'Bonjour. Je suis en train de vérifier les compétences de mes applications.\n',
+    );
 
     await recorder.stop();
     expect(
       await File(path).readAsString(),
-      'on my floor while another studied the staircase. and made the '
-      'expression of a man who was mentally increasing his\n'
-      'Bonjour. Je suis en train de vérifier les compétences de mes '
-      'applications.\n',
+      'on my floor while another studied the staircase.\n'
+      'Bonjour. Je suis en train de vérifier les compétences de mes applications.\n'
+      'and made the expression of a man\n',
     );
   });
 
