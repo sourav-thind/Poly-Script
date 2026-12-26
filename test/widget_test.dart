@@ -529,11 +529,74 @@ void main() {
 
     recorder.record('First line');
     recorder.record('');
-    recorder.record('Second line');
+    recorder.record('Bonjour, ça va très bien !');
     await recorder.stop();
 
     expect(recorder.isRecording, isFalse);
-    expect(await File(path).readAsString(), 'First line\nSecond line\n');
+    expect(
+      await File(path).readAsString(),
+      'First line\nBonjour, ça va très bien !\n',
+    );
+  });
+
+  testWidgets('records translated text in translation-only mode', (
+    WidgetTester tester,
+  ) async {
+    final store = _FakeApiKeyStore()
+      ..key = 'saved-key'
+      ..showTranslation = true
+      ..showTranscription = false;
+    final gemini = _FakeGeminiLiveService();
+    final recorder = _FakeTranscriptionRecorder();
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: SubtitleOverlay(
+          keyStore: store,
+          gemini: gemini,
+          recorder: recorder,
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('record-transcription-button')));
+    await tester.pumpAndSettle();
+
+    gemini.emitSubtitle('Hello world');
+    gemini.emitTranslation('Bonjour le monde');
+    await tester.pumpAndSettle();
+
+    expect(recorder.lines, ['Bonjour le monde']);
+  });
+
+  testWidgets('records both source and translated text when both are shown', (
+    WidgetTester tester,
+  ) async {
+    final store = _FakeApiKeyStore()
+      ..key = 'saved-key'
+      ..showTranslation = true
+      ..showTranscription = true;
+    final gemini = _FakeGeminiLiveService();
+    final recorder = _FakeTranscriptionRecorder();
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: SubtitleOverlay(
+          keyStore: store,
+          gemini: gemini,
+          recorder: recorder,
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('record-transcription-button')));
+    await tester.pumpAndSettle();
+
+    gemini.emitSubtitle('Hello world');
+    gemini.emitTranslation('Bonjour le monde');
+    await tester.pumpAndSettle();
+
+    expect(recorder.lines, ['Hello world', 'Bonjour le monde']);
   });
 
   test('model constants remain unchanged and switch by mode', () async {
