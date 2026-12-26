@@ -61,6 +61,7 @@ class _SubtitleOverlayState extends State<SubtitleOverlay> {
   bool _showTranslation = false;
   bool _showTranscription = true;
   bool _isRecording = false;
+  bool _closeRequested = false;
   String _targetLanguageCode = defaultTargetLanguageCode;
   String _subtitle = '';
   String _translation = '';
@@ -75,6 +76,9 @@ class _SubtitleOverlayState extends State<SubtitleOverlay> {
     _gemini = widget.gemini ?? GeminiLiveService();
     _keyStore = widget.keyStore ?? ApiKeyStore();
     _recorder = widget.recorder ?? TranscriptionRecorder();
+
+    windowManager.addListener(_windowListener);
+    unawaited(windowManager.setPreventClose(true));
 
     _subtitleSub = _gemini.subtitleStream.listen((text) {
       if (!mounted) return;
