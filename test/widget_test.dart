@@ -627,6 +627,166 @@ void main() {
     expect(recorder.lines, ['Hello world']);
   });
 
+  testWidgets('scroll view keeps full session transcription beyond 300 chars', (
+    WidgetTester tester,
+  ) async {
+    final store = _FakeApiKeyStore()..key = 'saved-key';
+    final gemini = _FakeGeminiLiveService();
+    final recorder = _FakeTranscriptionRecorder();
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: SubtitleOverlay(
+          keyStore: store,
+          gemini: gemini,
+          recorder: recorder,
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final first = 'START_OF_SESSION.';
+    final middle = List.generate(30, (i) => 'Sentence number $i is here.').join(' ');
+    gemini.emitSubtitle(first);
+    await tester.pumpAndSettle();
+    gemini.emitSubtitle(middle);
+    await tester.pumpAndSettle();
+
+    final view = tester.widget<SingleChildScrollView>(
+      find.byKey(const ValueKey('subtitle-scroll-view')),
+    );
+    final message = (view.child as Text).data!;
+    expect(message.startsWith(first), isTrue);
+    expect(message.length, greaterThan(300));
+    expect(view.controller!.position.maxScrollExtent, greaterThan(0));
+  });
+
+  testWidgets('close button saves session transcription when confirmed', (
+    WidgetTester tester,
+  ) async {
+    final store = _FakeApiKeyStore()..key = 'saved-key';
+    final gemini = _FakeGeminiLiveService();
+    final recorder = _FakeTranscriptionRecorder();
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: SubtitleOverlay(
+          keyStore: store,
+          gemini: gemini,
+          recorder: recorder,
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    gemini.emitSubtitle('Keep this sentence.');
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('close-button')));
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const ValueKey('save-transcription-dialog')), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('save-transcription-save-button')));
+    await tester.pumpAndSettle();
+
+    expect(recorder.sessionSaved, isTrue);
+    expect(recorder.sessionDiscarded, isTrue);
+  });
+
+  testWidgets('close button discards session transcription when declined', (
+    WidgetTester tester,
+  ) async {
+    final store = _FakeApiKeyStore()..key = 'saved-key';
+    final gemini = _FakeGeminiLiveService();
+    final recorder = _FakeTranscriptionRecorder();
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: SubtitleOverlay(
+          keyStore: store,
+          gemini: gemini,
+          recorder: recorder,
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    gemini.emitSubtitle('Discard this sentence.');
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('close-button')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('save-transcription-discard-button')));
+    await tester.pumpAndSettle();
+
+    expect(recorder.sessionSaved, isFalse);
+    expect(recorder.sessionDiscarded, isTrue);
+  });
+
+  testWidgets('cancel on close prompt keeps session open', (
+    WidgetTester tester,
+  ) async {
+    final store = _FakeApiKeyStore()..key = 'saved-key';
+    final gemini = _FakeGeminiLiveService();
+    final recorder = _FakeTranscriptionRecorder();
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: SubtitleOverlay(
+          keyStore: store,
+          gemini: gemini,
+          recorder: recorder,
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    gemini.emitSubtitle('Still here.');
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('close-button')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('save-transcription-cancel-button')));
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const ValueKey('save-transcription-dialog')), findsNothing);
+    expect(recorder.sessionSaved, isFalse);
+    expect(recorder.sessionDiscarded, isFalse);
+  });
+
+  test('TranscriptionRecorder saves and deletes session files', () async {
+    final temp = await Directory.systemTemp.createTemp('poly_cript_session_');
+    final docs = await Directory.systemTemp.createTemp('poly_cript_docs_');
+    addTearDown(() async {
+      if (temp.existsSync()) temp.deleteSync(recursive: true);
+      if (docs.existsSync()) docs.deleteSync(recursive: true);
+    });
+
+    final recorder = TranscriptionRecorder(
+      documentsDirectory: () async => docs,
+      temporaryDirectory: temp,
+      idleFlushDelay: const Duration(seconds: 10),
+    );
+    await recorder.startSession();
+    final sessionPath = recorder.sessionFilePath!;
+    expect(File(sessionPath).existsSync(), isTrue);
+
+    recorder.record('First sentence.');
+    await Future<void>.delayed(const Duration(milliseconds: 50));
+    expect(recorder.hasSessionContent, isTrue);
+    expect(await File(sessionPath).readAsString(), 'First sentence.\n');
+
+    final savedPath = await recorder.saveSession();
+    expect(savedPath, isNotNull);
+    expect(File(savedPath!).existsSync(), isTrue);
+    expect(await File(savedPath).readAsString(), 'First sentence.\n');
+    expect(File(sessionPath).existsSync(), isFalse);
+
+    await recorder.startSession();
+    final secondPath = recorder.sessionFilePath!;
+    recorder.record('Temporary sentence.');
+    await Future<void>.delayed(const Duration(milliseconds: 50));
+    await recorder.discardSession();
+    expect(File(secondPath).existsSync(), isFalse);
+  });
+
   test('model constants remain unchanged and switch by mode', () async {
     final service = GeminiLiveService();
 
