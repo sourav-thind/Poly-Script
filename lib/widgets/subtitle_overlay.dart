@@ -569,34 +569,66 @@ class _SubtitleOverlayState extends State<SubtitleOverlay> {
                       ),
                       child: Row(
                         children: [
-                          IconButton(
-                            key: const ValueKey('record-transcription-button'),
-                            tooltip: _isRecording
-                                ? 'Stop recording'
-                                : 'Record transcription',
-                            onPressed: () => unawaited(_toggleRecording()),
-                            padding: EdgeInsets.zero,
-                            constraints: const BoxConstraints(
-                              minWidth: 32,
-                              minHeight: 32,
-                            ),
-                            icon: Icon(
-                              _isRecording
-                                  ? Icons.stop_circle
-                                  : Icons.fiber_manual_record,
-                              size: 20,
-                              color: _isRecording
-                                  ? const Color(0xFFFF453A)
-                                  : Colors.white70,
-                            ),
+                          Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  AnimatedContainer(
+                                    duration: const Duration(milliseconds: 200),
+                                    width: 7,
+                                    height: 7,
+                                    decoration: BoxDecoration(
+                                      color: _statusColor,
+                                      shape: BoxShape.circle,
+                                    ),
+                                  ),
+                                  const SizedBox(width: 4),
+                                  Text(
+                                    _statusLabel,
+                                    style: TextStyle(
+                                      color: Colors.white.withOpacity(0.7),
+                                      fontSize: 9,
+                                      fontWeight: FontWeight.w700,
+                                      letterSpacing: 0.8,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                              const SizedBox(height: 2),
+                              Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  IconButton(
+                                    key: const ValueKey('record-transcription-button'),
+                                    tooltip: _isRecording
+                                        ? 'Stop recording'
+                                        : 'Record transcription',
+                                    onPressed: () => unawaited(_toggleRecording()),
+                                    padding: EdgeInsets.zero,
+                                    constraints: const BoxConstraints(
+                                      minWidth: 28,
+                                      minHeight: 28,
+                                    ),
+                                    icon: Icon(
+                                      _isRecording
+                                          ? Icons.stop_circle
+                                          : Icons.fiber_manual_record,
+                                      size: 20,
+                                      color: _isRecording
+                                          ? const Color(0xFFFF453A)
+                                          : Colors.white70,
+                                    ),
+                                  ),
+                                  const _DragHandle(),
+                                ],
+                              ),
+                            ],
                           ),
-                          const SizedBox(width: 6),
-                          const _DragHandle(),
-                          const SizedBox(width: 14),
+                          const SizedBox(width: 12),
                           Expanded(
                             child: _SubtitleText(
-                              statusLabel: _statusLabel,
-                              statusColor: _statusColor,
                               message: _message,
                               isError: _messageIsError,
                               isInterim: _primaryIsInterim,
@@ -745,15 +777,11 @@ class _DragHandle extends StatelessWidget {
 
 class _SubtitleText extends StatefulWidget {
   const _SubtitleText({
-    required this.statusLabel,
-    required this.statusColor,
     required this.message,
     required this.isError,
     this.isInterim = false,
   });
 
-  final String statusLabel;
-  final Color statusColor;
   final String message;
   final bool isError;
   final bool isInterim;
