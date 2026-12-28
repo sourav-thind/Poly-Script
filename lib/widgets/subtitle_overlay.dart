@@ -839,62 +839,32 @@ class _SubtitleTextState extends State<_SubtitleText> {
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Row(
-          children: [
-            AnimatedContainer(
-              duration: const Duration(milliseconds: 200),
-              width: 8,
-              height: 8,
-              decoration: BoxDecoration(
-                color: widget.statusColor,
-                shape: BoxShape.circle,
-              ),
-            ),
-            const SizedBox(width: 8),
-            Text(
-              widget.statusLabel,
-              style: TextStyle(
-                color: Colors.white.withOpacity(0.7),
-                fontSize: 11,
-                fontWeight: FontWeight.w700,
-                letterSpacing: 1.2,
-              ),
-            ),
-          ],
-        ),
-        const SizedBox(height: 6),
-        ConstrainedBox(
-          constraints: const BoxConstraints(
-            maxHeight: _lineHeight * _visibleLines,
-          ),
-          child: Scrollbar(
-            controller: _scrollController,
-            thumbVisibility: true,
-            child: SingleChildScrollView(
-              key: const ValueKey('subtitle-scroll-view'),
-              controller: _scrollController,
-              child: Text(
-                widget.message,
-                style: TextStyle(
-                  color: widget.isError
-                      ? const Color(0xFFFF8A80)
-                      : Colors.white.withOpacity(widget.isInterim ? 0.82 : 1),
-                  fontSize: 18,
-                  fontWeight: FontWeight.w500,
-                  fontStyle: widget.isInterim
-                      ? FontStyle.italic
-                      : FontStyle.normal,
-                  height: 1.25,
-                ),
-              ),
+    return ConstrainedBox(
+      constraints: const BoxConstraints(
+        maxHeight: _lineHeight * _visibleLines,
+      ),
+      child: Scrollbar(
+        controller: _scrollController,
+        thumbVisibility: true,
+        child: SingleChildScrollView(
+          key: const ValueKey('subtitle-scroll-view'),
+          controller: _scrollController,
+          child: Text(
+            widget.message,
+            style: TextStyle(
+              color: widget.isError
+                  ? const Color(0xFFFF8A80)
+                  : Colors.white.withOpacity(widget.isInterim ? 0.82 : 1),
+              fontSize: 18,
+              fontWeight: FontWeight.w500,
+              fontStyle: widget.isInterim
+                  ? FontStyle.italic
+                  : FontStyle.normal,
+              height: 1.25,
             ),
           ),
         ),
-      ],
+      ),
     );
   }
 }
