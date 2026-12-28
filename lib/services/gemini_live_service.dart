@@ -120,6 +120,8 @@ class GeminiLiveService {
     return model.startsWith('models/') ? model : 'models/$model';
   }
 
+
+
   /// The most recent error message, if any.
   String? get lastError => _lastError;
 

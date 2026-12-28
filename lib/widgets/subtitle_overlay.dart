@@ -548,6 +548,16 @@ class _SubtitleOverlayState extends State<SubtitleOverlay> {
                   mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
+                    Padding(
+                      padding: const EdgeInsets.only(left: 4, bottom: 4),
+                      child: Align(
+                        alignment: Alignment.centerLeft,
+                        child: _ModeBadge(
+                          showTranslation: _showTranslation,
+                          showTranscription: _showTranscription,
+                        ),
+                      ),
+                    ),
                     Container(
                       padding: const EdgeInsets.symmetric(
                         horizontal: 16,
@@ -679,14 +689,6 @@ class _SubtitleOverlayState extends State<SubtitleOverlay> {
                     ],
                   ],
                 ),
-              ),
-            ),
-            Positioned(
-              top: 8,
-              left: 14,
-              child: _ModeBadge(
-                showTranslation: _showTranslation,
-                showTranscription: _showTranscription,
               ),
             ),
           ],
